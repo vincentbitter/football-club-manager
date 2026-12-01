@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.33.0] - 2026-12-01
+
+### 🚀 Features
+
+- Add match status and show current score.
+- Show canceled matched in ical subscription.
+
+### ⚙️  Miscellaneous Tasks
+
+- Upgrade 3rd party packages.
+
 ## [0.32.0] - 2026-10-29
 
 ### 🚀 Features
