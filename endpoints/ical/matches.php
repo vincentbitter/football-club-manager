@@ -68,13 +68,20 @@ function fcmanager_build_ics($team, $matches)
         }
 
         $sequence = get_post_modified_time('U', true, $match->ID);
+        $status = fcmanager_get_match_status($match->ID);
 
         $lines[] = 'BEGIN:VEVENT';
         $lines[] = 'UID:' . $uid;
         $lines[] = 'DTSTART;TZID=' . $tz_string . ':' . fcmanager_ics_datetime($start_time, $tz);
         $lines[] = 'DTEND;TZID='   . $tz_string . ':' . fcmanager_ics_datetime($end_time, $tz);
         $lines[] = 'SEQUENCE:' . $sequence;
-        $lines[] = 'SUMMARY:' . fcmanager_ics_escape(fcmanager_get_home_team_name($match->ID) . ' - ' . fcmanager_get_away_team_name($match->ID));
+
+        $summary = fcmanager_get_home_team_name($match->ID) . ' - ' . fcmanager_get_away_team_name($match->ID);
+        if ($status === FCManager_MatchStatus::CANCELED) {
+            $summary .= ' (' . __('Canceled', 'football-club-manager') . ')';
+            $lines[] = 'STATUS:CANCELLED';
+        }
+        $lines[] = 'SUMMARY:' . fcmanager_ics_escape($summary);
         $lines[] = 'END:VEVENT';
     }
 

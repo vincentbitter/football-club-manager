@@ -141,8 +141,8 @@ export default function Edit({ attributes, setAttributes }) {
 										<tr
 											key={match.id}
 											className={
-												match.status === "cancelled"
-													? "fcmanager-match-cancelled"
+												match.status === "canceled"
+													? "fcmanager-match-canceled"
 													: ""
 											}
 										>

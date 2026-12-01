@@ -434,7 +434,7 @@ add_filter('rest_fcmanager_match_query', function ($args, $request) {
             ],
             [
                 'key'     => '_fcmanager_match_status',
-                'value'   => FCManager_MatchStatus::CANCELLED,
+                'value'   => FCManager_MatchStatus::CANCELED,
                 'compare' => '=',
             ],
         );
@@ -550,7 +550,7 @@ function fcmanager_get_upcoming_matches($team_id, $limit)
                 ],
                 [
                     'key'     => '_fcmanager_match_status',
-                    'value'   => FCManager_MatchStatus::CANCELLED,
+                    'value'   => FCManager_MatchStatus::CANCELED,
                     'compare' => '=',
                 ],
             ],

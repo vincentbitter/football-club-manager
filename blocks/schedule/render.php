@@ -61,7 +61,7 @@ function fcmanager_render_schedule_block($attributes, $content)
                 ],
                 [
                     'key'     => '_fcmanager_match_status',
-                    'value'   => FCManager_MatchStatus::CANCELLED,
+                    'value'   => FCManager_MatchStatus::CANCELED,
                     'compare' => '=',
                 ],
             ],
@@ -109,7 +109,7 @@ function fcmanager_render_schedule_block($attributes, $content)
                         <?php
                         $away = get_post_meta($match->ID, '_fcmanager_match_away', true);
                         $opponent = get_post_meta($match->ID, '_fcmanager_match_opponent', true);
-                        $is_cancelled = fcmanager_get_match_status($match->ID) === FCManager_MatchStatus::CANCELLED;
+                        $is_canceled = fcmanager_get_match_status($match->ID) === FCManager_MatchStatus::CANCELED;
 
                         $team_obj = array_find($teams, function ($team) use ($match) {
                             return $team->ID == get_post_meta($match->ID, '_fcmanager_match_team', true);
@@ -122,7 +122,7 @@ function fcmanager_render_schedule_block($attributes, $content)
                         });
                         $referee_name = $referee_obj ? $referee_obj->post_title : '';
                         ?>
-                        <tr class="<?php echo $is_cancelled ? 'fcmanager-match-cancelled' : ''; ?>">
+                        <tr class="<?php echo $is_canceled ? 'fcmanager-match-canceled' : ''; ?>">
                             <td class="fcmanager-match-date">
                                 <?php echo esc_html(get_post_meta($match->ID, '_fcmanager_match_date', true)); ?>
                             </td>

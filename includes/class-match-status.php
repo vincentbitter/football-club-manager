@@ -11,7 +11,7 @@ class FCManager_MatchStatus
     public const PLANNED = 'planned';
     public const STARTED = 'started';
     public const PLAYED = 'played';
-    public const CANCELLED = 'cancelled';
+    public const CANCELED = 'canceled';
 
     public static function values(): array
     {
@@ -20,7 +20,7 @@ class FCManager_MatchStatus
             self::PLANNED,
             self::STARTED,
             self::PLAYED,
-            self::CANCELLED,
+            self::CANCELED,
         ];
     }
 
@@ -35,8 +35,8 @@ class FCManager_MatchStatus
                 return __('Started', 'football-club-manager');
             case self::PLAYED:
                 return __('Played', 'football-club-manager');
-            case self::CANCELLED:
-                return __('Cancelled', 'football-club-manager');
+            case self::CANCELED:
+                return __('Canceled', 'football-club-manager');
             default:
                 return $value;
         }
