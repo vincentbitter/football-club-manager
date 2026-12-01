@@ -13,43 +13,30 @@ function fcmanager_render_results_block($attributes, $content)
         ? intval($attributes['numberOfItems'])
         : 20;
 
-    $numberOfDays = isset($attributes['numberOfDays']) && $attributes['numberOfDays'] > 0
-        ? intval($attributes['numberOfDays'])
-        : 14;
-
     $matches = get_posts([
         'post_type' => 'fcmanager_match',
         'meta_query' => [
-            'date_max' => [
-                'key' => '_fcmanager_match_date',
-                'value' => wp_date('Y-m-d'),
-                'compare' => '<=',
-                'type' => 'DATE',
-            ],
-            'date_min' => [
-                'key' => '_fcmanager_match_date',
-                'value' => wp_date('Y-m-d', strtotime("-{$numberOfDays} days")),
-                'compare' => '>',
-                'type' => 'DATE',
-            ],
-            'goals_for_exists' => [
-                'key'     => '_fcmanager_match_goals_for',
-                'compare' => 'EXISTS',
-            ],
-            'goals_for_not_empty' => [
-                'key'     => '_fcmanager_match_goals_for',
-                'value'   => '',
-                'compare' => '!='
-            ],
-            'match_starttime' => [
-                'key'  => '_fcmanager_match_starttime',
-                'type' => 'TIME',
+            'has_result_or_started' => [
+                'relation' => 'OR',
+                [
+                    'key'     => '_fcmanager_match_goals_for',
+                    'value'   => '',
+                    'compare' => '!=',
+                ],
+                [
+                    'key'     => '_fcmanager_match_goals_against',
+                    'value'   => '',
+                    'compare' => '!=',
+                ],
+                [
+                    'key'     => '_fcmanager_match_status',
+                    'value'   => FCManager_MatchStatus::STARTED,
+                    'compare' => '=',
+                ],
             ],
         ],
-        'orderby' => [
-            'date_max'   => 'DESC',
-            'match_starttime' => 'DESC',
-        ],
+        'orderby' => 'date',
+        'order' => 'DESC',
         'numberposts' => $numberOfItems
     ]);
 
@@ -73,6 +60,8 @@ function fcmanager_render_results_block($attributes, $content)
                         $opponent = get_post_meta($match->ID, '_fcmanager_match_opponent', true);
                         $goals_for = get_post_meta($match->ID, '_fcmanager_match_goals_for', true);
                         $goals_against = get_post_meta($match->ID, '_fcmanager_match_goals_against', true);
+                        $is_started_with_scores = fcmanager_get_match_status($match->ID) === FCManager_MatchStatus::STARTED
+                            && ($goals_for !== '' || $goals_against !== '');
                         $team_obj = array_find($teams, function ($team) use ($match) {
                             return $team->ID == get_post_meta($match->ID, '_fcmanager_match_team', true);
                         });
@@ -84,7 +73,7 @@ function fcmanager_render_results_block($attributes, $content)
                         });
                         $referee_name = $referee_obj ? $referee_obj->post_title : '';
                         ?>
-                        <tr>
+                        <tr class="<?php echo $is_started_with_scores ? 'fcmanager-match-started-with-scores' : ''; ?>">
                             <td class="fcmanager-match-date">
                                 <?php echo esc_html(get_post_meta($match->ID, '_fcmanager_match_date', true)); ?>
                             </td>

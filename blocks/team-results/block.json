@@ -6,7 +6,7 @@
 	"title": "Team Results",
 	"category": "widgets",
 	"icon": "editor-table",
-	"description": "Show an overview of recent results of a team.",
+	"description": "Show an overview of results and matches in progress for a team.",
 	"example": {},
 	"supports": {
 		"html": false

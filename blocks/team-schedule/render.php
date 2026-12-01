@@ -35,13 +35,14 @@ function fcmanager_render_team_schedule_block($attributes, $content)
                             <?php
                             $away = get_post_meta($match->ID, '_fcmanager_match_away', true);
                             $opponent = get_post_meta($match->ID, '_fcmanager_match_opponent', true);
+                            $is_cancelled = fcmanager_get_match_status($match->ID) === FCManager_MatchStatus::CANCELLED;
 
                             $referee_obj = array_find($referees, function ($referee) use ($match) {
                                 return $referee->ID == get_post_meta($match->ID, '_fcmanager_match_referee', true);
                             });
                             $referee_name = $referee_obj ? $referee_obj->post_title : '';
                             ?>
-                            <tr>
+                            <tr class="<?php echo $is_cancelled ? 'fcmanager-match-cancelled' : ''; ?>">
                                 <td class="fcmanager-match-date">
                                     <?php echo esc_html(get_post_meta($match->ID, '_fcmanager_match_date', true)); ?>
                                 </td>

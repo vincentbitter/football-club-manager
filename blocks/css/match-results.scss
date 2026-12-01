@@ -7,6 +7,15 @@ table.fcmanager-matches {
 		background-color: var(--wp--preset--color--palette-color-5);
 	}
 
+	tr.fcmanager-match-cancelled td {
+		text-decoration: line-through;
+	}
+
+	tr.fcmanager-match-started-with-scores td.fcmanager-match-homescore,
+	tr.fcmanager-match-started-with-scores td.fcmanager-match-awayscore {
+		font-style: italic;
+	}
+
 	td {
 		border: none;
 		width: 1px;

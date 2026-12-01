@@ -50,15 +50,21 @@ export default function Edit({ attributes, setAttributes }) {
 						}
 						: { per_page: 20, upcoming: true },
 				)
-				?.map((match) => ({
-					id: match.id,
-					date: match.meta._fcmanager_match_date,
-					starttime: match.meta._fcmanager_match_starttime,
-					team: match.meta._fcmanager_match_team,
-					opponent: match.meta._fcmanager_match_opponent,
-					away: match.meta._fcmanager_match_away == "1",
-					referee: match.meta._fcmanager_match_referee,
-				})),
+				?.map((match) => {
+					const matchStatus = match.meta._fcmanager_match_status;
+					return {
+						id: match.id,
+						date: match.meta._fcmanager_match_date,
+						starttime: match.meta._fcmanager_match_starttime,
+						team: match.meta._fcmanager_match_team,
+						opponent: match.meta._fcmanager_match_opponent,
+						away: match.meta._fcmanager_match_away == "1",
+						referee: match.meta._fcmanager_match_referee,
+						status: Array.isArray(matchStatus)
+							? matchStatus[0]
+							: matchStatus,
+					};
+				}),
 		[preview_team_id],
 	);
 
@@ -117,7 +123,14 @@ export default function Edit({ attributes, setAttributes }) {
 							</thead>
 							<tbody>
 								{matches?.map((match) => (
-									<tr key={match.id}>
+									<tr
+										key={match.id}
+										className={
+											match.status === "cancelled"
+												? "fcmanager-match-cancelled"
+												: ""
+										}
+									>
 										<td class="fcmanager-match-date">{match.date}</td>
 										<td class="fcmanager-match-time">{match.starttime}</td>
 										<td class="fcmanager-match-hometeam">

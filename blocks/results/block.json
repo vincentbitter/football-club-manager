@@ -6,7 +6,7 @@
 	"title": "Results",
 	"category": "widgets",
 	"icon": "editor-table",
-	"description": "Show an overview of recent results.",
+	"description": "Show an overview of results and matches in progress.",
 	"example": {},
 	"supports": {
 		"html": false
@@ -19,10 +19,6 @@
 		"numberOfItems": {
 			"type": "number",
 			"default": 20
-		},
-		"numberOfDays": {
-			"type": "number",
-			"default": 14
 		}
 	}
 }

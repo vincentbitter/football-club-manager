@@ -61,10 +61,18 @@ function fcmanager_add_match_meta_boxes()
 }
 add_action('add_meta_boxes', 'fcmanager_add_match_meta_boxes');
 
+function fcmanager_get_match_status($post_id)
+{
+    $status = get_post_meta($post_id, '_fcmanager_match_status', true);
+    return is_string($status) && in_array($status, FCManager_MatchStatus::values(), true) ? $status : FCManager_MatchStatus::UNKNOWN;
+}
+
 // Render match meta box
 function fcmanager_render_match_meta_box($post)
 {
-    // Retreive current meta values
+    // Retrieve current meta values
+    $status = fcmanager_get_match_status($post->ID);
+    $scores_enabled = FCManager_MatchStatus::allows_scores($status);
     $date = get_post_meta($post->ID, '_fcmanager_match_date', true);
     $starttime = get_post_meta($post->ID, '_fcmanager_match_starttime', true);
     $endtime = get_post_meta($post->ID, '_fcmanager_match_endtime', true);
@@ -135,6 +143,24 @@ function fcmanager_render_match_meta_box($post)
         </tbody>
     </table>
     <table style="width: 464px; margin: 20px 0;" role="presentation">
+        <thead>
+            <tr>
+                <th><label for="fcmanager_match_status"><?php esc_attr_e('Status', 'football-club-manager'); ?></label></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <select style="width: 100%" id="fcmanager_match_status" name="fcmanager_match_status">
+                        <?php foreach (FCManager_MatchStatus::values() as $value) : ?>
+                            <option value="<?php echo esc_attr($value); ?>" data-allows-scores="<?php echo esc_attr(FCManager_MatchStatus::allows_scores($value) ? 'true' : 'false'); ?>" <?php selected($status, $value); ?>><?php echo esc_html(FCManager_MatchStatus::__($value)); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table style="width: 464px; margin: 20px 0;" role="presentation">
         <tbody>
             <tr>
                 <td style="text-align: right;">
@@ -172,16 +198,16 @@ function fcmanager_render_match_meta_box($post)
                         <?php endforeach; ?>
                     </select>
                 </td>
-                <td style="text-align: right;"><input style="width: 100%" type="number" id="fcmanager_match_goals_for" name="fcmanager_match_goals_for" value="<?php echo esc_attr($goals_for); ?>"></td>
+                <td style="text-align: right;"><input style="width: 100%" type="number" id="fcmanager_match_goals_for" name="fcmanager_match_goals_for" value="<?php echo esc_attr($goals_for); ?>" <?php disabled(!$scores_enabled); ?>></td>
                 <td style="text-align: center;">-</td>
-                <td><input style="width: 100%" type="number" id="fcmanager_match_goals_against" name="fcmanager_match_goals_against" value="<?php echo esc_attr($goals_against); ?>"></td>
+                <td><input style="width: 100%" type="number" id="fcmanager_match_goals_against" name="fcmanager_match_goals_against" value="<?php echo esc_attr($goals_against); ?>" <?php disabled(!$scores_enabled); ?>></td>
                 <td><input style="width: 100%" type="text" id="fcmanager_match_opponent" name="fcmanager_match_opponent" value="<?php echo esc_attr($opponent); ?>"></td>
             </tr>
             <tr>
                 <td style="text-align: right;"><?php esc_html_e('Final score', 'football-club-manager'); ?></td>
-                <td style="text-align: right;"><input style="width: 100%" type="number" id="fcmanager_match_goals_for_final" name="fcmanager_match_goals_for_final" value="<?php echo esc_attr($goals_for_final); ?>"></td>
+                <td style="text-align: right;"><input style="width: 100%" type="number" id="fcmanager_match_goals_for_final" name="fcmanager_match_goals_for_final" value="<?php echo esc_attr($goals_for_final); ?>" <?php disabled(!$scores_enabled); ?>></td>
                 <td style="text-align: center;">-</td>
-                <td><input style="width: 100%;" type="number" id="fcmanager_match_goals_against_final" name="fcmanager_match_goals_against_final" value="<?php echo esc_attr($goals_against_final); ?>"></td>
+                <td><input style="width: 100%;" type="number" id="fcmanager_match_goals_against_final" name="fcmanager_match_goals_against_final" value="<?php echo esc_attr($goals_against_final); ?>" <?php disabled(!$scores_enabled); ?>></td>
                 <td></td>
             </tr>
         </tbody>
@@ -223,6 +249,13 @@ function fcmanager_save_match_meta_box($post_id)
     if (! current_user_can('edit_post', $post_id))
         return;
 
+    $status = fcmanager_get_match_status($post_id);
+    if (array_key_exists('fcmanager_match_status', $_POST) && is_string($_POST['fcmanager_match_status'])) {
+        $submitted_status = sanitize_key(wp_unslash($_POST['fcmanager_match_status']));
+        $status = in_array($submitted_status, FCManager_MatchStatus::values(), true) ? $submitted_status : FCManager_MatchStatus::UNKNOWN;
+        update_post_meta($post_id, '_fcmanager_match_status', $status);
+    }
+
     // Save meta values
     if (array_key_exists('fcmanager_match_date', $_POST))
         update_post_meta($post_id, '_fcmanager_match_date', sanitize_text_field(wp_unslash($_POST['fcmanager_match_date'])));
@@ -236,14 +269,20 @@ function fcmanager_save_match_meta_box($post_id)
         update_post_meta($post_id, '_fcmanager_match_opponent', sanitize_text_field(wp_unslash($_POST['fcmanager_match_opponent'])));
     if (array_key_exists('fcmanager_match_away', $_POST))
         update_post_meta($post_id, '_fcmanager_match_away', intval(wp_unslash($_POST['fcmanager_match_away'])));
-    if (array_key_exists('fcmanager_match_goals_for', $_POST))
-        update_post_meta($post_id, '_fcmanager_match_goals_for', sanitize_text_field(wp_unslash($_POST['fcmanager_match_goals_for'])));
-    if (array_key_exists('fcmanager_match_goals_against', $_POST))
-        update_post_meta($post_id, '_fcmanager_match_goals_against', sanitize_text_field(wp_unslash($_POST['fcmanager_match_goals_against'])));
-    if (array_key_exists('fcmanager_match_goals_for_final', $_POST))
-        update_post_meta($post_id, '_fcmanager_match_goals_for_final', sanitize_text_field(wp_unslash($_POST['fcmanager_match_goals_for_final'])));
-    if (array_key_exists('fcmanager_match_goals_against_final', $_POST))
-        update_post_meta($post_id, '_fcmanager_match_goals_against_final', sanitize_text_field(wp_unslash($_POST['fcmanager_match_goals_against_final'])));
+    $score_fields = array(
+        'fcmanager_match_goals_for' => '_fcmanager_match_goals_for',
+        'fcmanager_match_goals_against' => '_fcmanager_match_goals_against',
+        'fcmanager_match_goals_for_final' => '_fcmanager_match_goals_for_final',
+        'fcmanager_match_goals_against_final' => '_fcmanager_match_goals_against_final',
+    );
+    foreach ($score_fields as $field => $meta_key) {
+        if (FCManager_MatchStatus::allows_scores($status)) {
+            if (array_key_exists($field, $_POST))
+                update_post_meta($post_id, $meta_key, sanitize_text_field(wp_unslash($_POST[$field])));
+        } else {
+            delete_post_meta($post_id, $meta_key);
+        }
+    }
     if (array_key_exists('fcmanager_match_referee', $_POST))
         update_post_meta($post_id, '_fcmanager_match_referee', sanitize_text_field(wp_unslash($_POST['fcmanager_match_referee'])));
 
@@ -295,6 +334,7 @@ function fcmanager_set_custom_edit_match_columns($columns)
     $columns['match_datetime'] = __('Date/time', 'football-club-manager');
     $columns['match_home_team'] = __('Home team', 'football-club-manager');
     $columns['match_away_team'] = __('Away team', 'football-club-manager');
+    $columns['match_status'] = __('Status', 'football-club-manager');
     $columns['match_result'] = __('Result', 'football-club-manager');
 
     return $columns;
@@ -310,6 +350,10 @@ function fcmanager_custom_match_column($column, $post_id)
 
         case 'match_datetime':
             echo esc_html(get_post_meta($post_id, '_fcmanager_match_date', true) . ' ' . get_post_meta($post_id, '_fcmanager_match_starttime', true));
+            break;
+
+        case 'match_status':
+            echo esc_html(FCManager_MatchStatus::__(fcmanager_get_match_status($post_id)));
             break;
 
         case 'match_home_team':
@@ -372,6 +416,28 @@ add_filter('rest_fcmanager_match_query', function ($args, $request) {
             'compare' => '>=',
             'type' => 'DATE',
         );
+        $args['meta_query'][] = array(
+            'relation' => 'OR',
+            [
+                'key'     => '_fcmanager_match_status',
+                'compare' => 'NOT EXISTS',
+            ],
+            [
+                'key'     => '_fcmanager_match_status',
+                'value'   => FCManager_MatchStatus::UNKNOWN,
+                'compare' => '=',
+            ],
+            [
+                'key'     => '_fcmanager_match_status',
+                'value'   => FCManager_MatchStatus::PLANNED,
+                'compare' => '=',
+            ],
+            [
+                'key'     => '_fcmanager_match_status',
+                'value'   => FCManager_MatchStatus::CANCELLED,
+                'compare' => '=',
+            ],
+        );
         $args['meta_query'][] = [
             'relation' => 'OR',
             [
@@ -386,19 +452,22 @@ add_filter('rest_fcmanager_match_query', function ($args, $request) {
         ];
     } else if ($request->get_param('results') === 'true') {
         $args['meta_query'][] = array(
-            'key' => '_fcmanager_match_date',
-            'value' => wp_date('Y-m-d'),
-            'compare' => '<=',
-            'type' => 'DATE',
-        );
-        $args['meta_query'][] = array(
-            'key' => '_fcmanager_match_goals_for',
-            'compare' => 'EXISTS',
-        );
-        $args['meta_query'][] = array(
-            'key' => '_fcmanager_match_goals_for',
-            'compare' => '!=',
-            'value' => ''
+            'relation' => 'OR',
+            array(
+                'key' => '_fcmanager_match_goals_for',
+                'compare' => '!=',
+                'value' => '',
+            ),
+            array(
+                'key' => '_fcmanager_match_goals_against',
+                'compare' => '!=',
+                'value' => '',
+            ),
+            array(
+                'key' => '_fcmanager_match_status',
+                'value' => FCManager_MatchStatus::STARTED,
+                'compare' => '=',
+            ),
         );
     }
 
@@ -423,6 +492,12 @@ add_filter('rest_fcmanager_match_query', function ($args, $request) {
 
 // Order matches by date in REST API
 add_filter('rest_fcmanager_match_query', function ($args, $request) {
+    if ($request->get_param('results') === 'true') {
+        $args['orderby'] = 'date';
+        $args['order'] = 'DESC';
+        return $args;
+    }
+
     $args['meta_query']['match_date'] = array(
         'key'   => '_fcmanager_match_date',
         'type'  => 'DATE',
@@ -436,13 +511,6 @@ add_filter('rest_fcmanager_match_query', function ($args, $request) {
         'match_date' => 'ASC',
         'match_starttime' => 'ASC',
     );
-
-    if ($request->get_param('results') === 'true') {
-        $args['orderby'] = array(
-            'match_date' => 'DESC',
-            'match_starttime' => 'DESC',
-        );
-    }
 
     return $args;
 }, 10, 2);
@@ -463,6 +531,28 @@ function fcmanager_get_upcoming_matches($team_id, $limit)
                 'value'   => wp_date('Y-m-d'),
                 'compare' => '>=',
                 'type'    => 'DATE',
+            ],
+            'match_status' => [
+                'relation' => 'OR',
+                [
+                    'key'     => '_fcmanager_match_status',
+                    'compare' => 'NOT EXISTS',
+                ],
+                [
+                    'key'     => '_fcmanager_match_status',
+                    'value'   => FCManager_MatchStatus::UNKNOWN,
+                    'compare' => '=',
+                ],
+                [
+                    'key'     => '_fcmanager_match_status',
+                    'value'   => FCManager_MatchStatus::PLANNED,
+                    'compare' => '=',
+                ],
+                [
+                    'key'     => '_fcmanager_match_status',
+                    'value'   => FCManager_MatchStatus::CANCELLED,
+                    'compare' => '=',
+                ],
             ],
             'goals_for_missing' =>
             [

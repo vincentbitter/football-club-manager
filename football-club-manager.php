@@ -21,6 +21,7 @@ define('FCMANAGER_VERSION', '0.32.0');
 
 // Enums
 require_once('includes/class-gender.php');
+require_once('includes/class-match-status.php');
 require_once('includes/class-signup-type.php');
 
 // Register custom post types
@@ -253,6 +254,7 @@ function fcmanager_enqueue_admin_scripts($hook)
     wp_enqueue_script('fcmanager-profile', plugin_dir_url(__FILE__) . 'public/js/profile.js', [], FCMANAGER_VERSION, true);
     wp_enqueue_script('fcmanager-settings', plugin_dir_url(__FILE__) . 'public/js/settings.js', [], FCMANAGER_VERSION, true);
     wp_enqueue_script('fcmanager-signup', plugin_dir_url(__FILE__) . 'public/js/signup.js', ['jquery'], FCMANAGER_VERSION, true);
+    wp_enqueue_script('fcmanager-match', plugin_dir_url(__FILE__) . 'public/js/match.js', [], FCMANAGER_VERSION, true);
 
     wp_enqueue_style('fcmanager-admin', plugin_dir_url(__FILE__) . 'public/css/admin.css', false, FCMANAGER_VERSION);
 }
