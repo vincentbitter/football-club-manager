@@ -43,17 +43,17 @@ export default function Edit({ attributes, setAttributes }) {
 				?.map((match) => {
 					return {
 						id: match.id,
-						date: match.meta._fcmanager_match_date,
-						starttime: match.meta._fcmanager_match_starttime,
-						team: match.meta._fcmanager_match_team,
-						opponent: match.meta._fcmanager_match_opponent,
-						away: match.meta._fcmanager_match_away == "1",
-						goals_for: match.meta._fcmanager_match_goals_for,
-						goals_against: match.meta._fcmanager_match_goals_against,
-						referee: match.meta._fcmanager_match_referee,
-						status: match.meta._fcmanager_match_status,
-						hasScores: (match.meta._fcmanager_match_goals_for !== undefined && match.meta._fcmanager_match_goals_for !== "") ||
-							(match.meta._fcmanager_match_goals_against !== undefined && match.meta._fcmanager_match_goals_against !== ""),
+						date: match.meta._fcmanager_match_date ? match.meta._fcmanager_match_date[0] : "",
+						starttime: match.meta._fcmanager_match_starttime ? match.meta._fcmanager_match_starttime[0] : "",
+						team: match.meta._fcmanager_match_team ? match.meta._fcmanager_match_team[0] : "",
+						opponent: match.meta._fcmanager_match_opponent ? match.meta._fcmanager_match_opponent[0] : "",
+						away: match.meta._fcmanager_match_away ? match.meta._fcmanager_match_away[0] === "1" : false,
+						goals_for: match.meta._fcmanager_match_goals_for ? match.meta._fcmanager_match_goals_for[0] : "",
+						goals_against: match.meta._fcmanager_match_goals_against ? match.meta._fcmanager_match_goals_against[0] : "",
+						referee: match.meta._fcmanager_match_referee ? match.meta._fcmanager_match_referee[0] : "",
+						status: match.meta._fcmanager_match_status ? match.meta._fcmanager_match_status[0] : "",
+						hasScores: (match.meta._fcmanager_match_goals_for !== undefined && match.meta._fcmanager_match_goals_for[0] !== "") ||
+							(match.meta._fcmanager_match_goals_against !== undefined && match.meta._fcmanager_match_goals_against[0] !== ""),
 					};
 				}),
 		[params],
