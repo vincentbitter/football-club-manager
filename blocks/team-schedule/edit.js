@@ -51,7 +51,6 @@ export default function Edit({ attributes, setAttributes }) {
 						: { per_page: 20, upcoming: true },
 				)
 				?.map((match) => {
-					const matchStatus = match.meta._fcmanager_match_status;
 					return {
 						id: match.id,
 						date: match.meta._fcmanager_match_date,
@@ -60,9 +59,7 @@ export default function Edit({ attributes, setAttributes }) {
 						opponent: match.meta._fcmanager_match_opponent,
 						away: match.meta._fcmanager_match_away == "1",
 						referee: match.meta._fcmanager_match_referee,
-						status: Array.isArray(matchStatus)
-							? matchStatus[0]
-							: matchStatus,
+						status: match.meta._fcmanager_match_status,
 					};
 				}),
 		[preview_team_id],

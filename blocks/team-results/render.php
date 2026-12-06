@@ -24,6 +24,12 @@ function fcmanager_render_team_results_block($attributes, $content)
                     'compare' => '=',
                     'type'    => 'NUMERIC',
                 ],
+                'match_date' => [
+                    'key'     => '_fcmanager_match_date',
+                    'value'   => wp_date('Y-m-d'),
+                    'compare' => '<=',
+                    'type'    => 'DATE',
+                ],
                 'has_result_or_started' => [
                     'relation' => 'OR',
                     [
@@ -42,9 +48,15 @@ function fcmanager_render_team_results_block($attributes, $content)
                         'compare' => '=',
                     ],
                 ],
+                'match_starttime' => [
+                    'key'  => '_fcmanager_match_starttime',
+                    'type' => 'TIME',
+                ],
             ],
-            'orderby' => 'date',
-            'order' => 'DESC',
+            'orderby' => [
+                'match_date' => 'DESC',
+                'match_starttime' => 'DESC',
+            ],
             'posts_per_page' => 20,
         ]);
 
