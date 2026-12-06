@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.34.0] - 2026-12-06
+
+### 🐛 Bug Fixes
+
+- Order schedule on date.
+- Previews of result and schedule blocks in Gutenberg editor.
+
 ## [0.33.0] - 2026-12-01
 
 ### 🚀 Features
